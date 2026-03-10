@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}EHR System - Home{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-3">🏥 Electronic Health Record System</h1>
+            <p class="lead text-muted mb-4">Secure, efficient healthcare management for patients and hospitals</p>
+        </div>
+    </div>
+
+    <!-- Login Options Cards -->
+    <div class="row g-4 mb-6 justify-content-center">
+        
+        <!-- Patient Login Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center p-4">
+                    <div class="icon-circle bg-primary bg-opacity-10 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                        <i class="fas fa-stethoscope text-primary" style="font-size: 28px;"></i>
+                    </div>
+                    <h5 class="card-title mb-2">Patient Login</h5>
+                    <p class="card-text text-muted small mb-3">Access your medical records</p>
+                    <a href="{% url 'accounts:user_login' %}" class="btn btn-primary btn-sm">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospital Login Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center p-4">
+                    <div class="icon-circle bg-info bg-opacity-10 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                        <i class="fas fa-hospital-user text-info" style="font-size: 28px;"></i>
+                    </div>
+                    <h5 class="card-title mb-2">Hospital Login</h5>
+                    <p class="card-text text-muted small mb-3">Hospital management & records</p>
+                    <a href="{% url 'accounts:hospital_login' %}" class="btn btn-info btn-sm">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Card -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center p-4">
+                    <div class="icon-circle bg-danger bg-opacity-10 mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                        <i class="fas fa-lock text-danger" style="font-size: 28px;"></i>
+                    </div>
+                    <h5 class="card-title mb-2">Admin Panel</h5>
+                    <p class="card-text text-muted small mb-3">System administration</p>
+                    <a href="{% url 'admin:index' %}" class="btn btn-danger btn-sm">Admin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 pt-5 border-top">
+        <div class="col-lg-8 mx-auto">
+            <h3 class="text-center mb-4">✨ Key Features</h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h6 class="fw-bold mb-2">🔒 Secure Access</h6>
+                        <p class="text-muted small">Unique Patient IDs and password protection</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h6 class="fw-bold mb-2">📋 Digital Records</h6>
+                        <p class="text-muted small">Immutable medical records management</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h6 class="fw-bold mb-2">📁 File Management</h6>
+                        <p class="text-muted small">Upload and access medical reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .icon-circle {
+        transition: all 0.3s ease;
+    }
+
+    .hover-card:hover .icon-circle {
+        transform: scale(1.1);
+    }
+</style>
+{% endblock %}

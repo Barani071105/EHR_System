@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Doctor{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">➕ Add New Doctor</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Doctor Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ form_data.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="specialization" class="form-label">Specialization</label>
+                        <input type="text" class="form-control" id="specialization" name="specialization" placeholder="e.g., Cardiology, Neurology" value="{{ form_data.specialization }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="license_number" class="form-label">License Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="license_number" name="license_number" placeholder="e.g., LIC-123456" value="{{ form_data.license_number }}" required>
+                        <small class="form-text text-muted">Unique medical license number</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add Doctor</button>
+                    <a href="{% url 'hospital:dashboard' %}" class="btn btn-secondary w-100 mt-2">Back</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

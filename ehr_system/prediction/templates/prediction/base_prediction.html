@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - AI Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-area.dragover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 13px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-name {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .file-size {
+            color: #999;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .preview.show {
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-back {
+            background: #666;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            background: #555;
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .prediction-positive {
+            color: #f44336;
+        }
+
+        .prediction-negative {
+            color: #4caf50;
+        }
+
+        .confidence-bar {
+            margin: 20px 0;
+        }
+
+        .confidence-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .confidence-bar-bg {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-bar-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .recommendation {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .recommendation-title {
+            color: #856404;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .recommendation-text {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .issues-list {
+            margin-top: 10px;
+        }
+
+        .issue-item {
+            background: #ffe8e1;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 5px 0;
+            font-size: 14px;
+            color: #c33;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .warning-note {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #1565c0;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header .icon {
+                font-size: 40px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="icon">{{ icon }}</span>
+            <h1>{{ title }}</h1>
+            <p>{{ description }}</p>
+        </div>
+
+        <div class="card">
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- Upload Section -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Click to upload or drag and drop</div>
+                <div class="upload-hint">PNG, JPG, JPEG, GIF (max 50MB)</div>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <!-- File Preview -->
+            <img id="preview" class="preview" alt="Preview">
+            
+            <div id="fileInfo" class="file-info">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Analyzing image... Please wait</p>
+            </div>
+
+            <!-- Control Buttons -->
+            <div id="controls" class="button-group">
+                <button type="button" class="btn-analyze" id="analyzeBtn" disabled>Analyze</button>
+                <button type="button" class="btn-clear" id="clearBtn">Clear</button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="results">
+                <div class="result-header">📋 Analysis Results</div>
+                
+                <div class="result-item">
+                    <span class="result-label">Condition</span>
+                    <span class="result-value" id="resultCondition"></span>
+                </div>
+
+                <div class="result-item">
+                    <span class="result-label">Prediction</span>
+                    <span class="result-value prediction-positive" id="resultPrediction"></span>
+                </div>
+
+                <div class="confidence-bar">
+                    <div class="confidence-label">Confidence Score</div>
+                    <div class="confidence-bar-bg">
+                        <div class="confidence-bar-fill" id="confidenceBar"></div>
+                    </div>
+                    <div class="result-value" id="resultConfidence" style="text-align: right; margin-top: 5px;"></div>
+                </div>
+
+                <div id="extraInfo"></div>
+
+                <div class="recommendation">
+                    <div class="recommendation-title">⚠️ Recommendation</div>
+                    <div class="recommendation-text" id="resultRecommendation"></div>
+                </div>
+
+                <div class="warning-note">
+                    ⚠️ <strong>Important:</strong> This is an AI-powered analysis tool. Results are for informational purposes only and should not be used as a substitute for professional medical diagnosis. Always consult with a qualified healthcare provider for medical advice.
+                </div>
+            </div>
+
+            <button type="button" class="btn-back" onclick="window.history.back()">← Back</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileNameEl = document.getElementById('fileName');
+        const fileSizeEl = document.getElementById('fileSize');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let selectedFile = null;
+        let predictionEndpoint = window.location.pathname;
+
+        // Helper function to get cookie value
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            fileInput.files = e.dataTransfer.files;
+            handleFileSelect();
+        });
+
+        function handleFileSelect() {
+            selectedFile = fileInput.files[0];
+            if (!selectedFile) return;
+
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+            if (!validTypes.includes(selectedFile.type)) {
+                showError('Invalid file type. Please upload an image (PNG, JPG, JPEG, GIF).');
+                fileInput.value = '';
+                return;
+            }
+
+            fileNameEl.textContent = `📄 ${selectedFile.name}`;
+            fileSizeEl.textContent = `Size: ${(selectedFile.size / 1024 / 1024).toFixed(2)} MB`;
+            fileInfo.classList.add('show');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.classList.add('show');
+            };
+            reader.readAsDataURL(selectedFile);
+
+            analyzeBtn.disabled = false;
+            clearError();
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            analyzeBtn.disabled = true;
+            loading.classList.add('show');
+            results.classList.remove('show');
+            clearError();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                // Get CSRF token from cookie or meta tag
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value ||
+                                getCookie('csrftoken');
+
+                const headers = {};
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
+                const response = await fetch(predictionEndpoint, {
+                    method: 'POST',
+                    body: formData,
+                    headers: headers
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Analysis failed. Please try again.');
+                }
+            } catch (error) {
+                showError('Network error. Please check your connection.');
+                console.error(error);
+            } finally {
+                loading.classList.remove('show');
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            selectedFile = null;
+            preview.classList.remove('show');
+            fileInfo.classList.remove('show');
+            results.classList.remove('show');
+            analyzeBtn.disabled = true;
+            clearError();
+        });
+
+        function displayResults(data) {
+            document.getElementById('resultCondition').textContent = data.condition;
+            document.getElementById('resultPrediction').textContent = data.prediction;
+            document.getElementById('resultConfidence').textContent = `${data.confidence}%`;
+            document.getElementById('resultRecommendation').textContent = data.recommendation;
+
+            // Confidence bar animation
+            const confidenceBar = document.getElementById('confidenceBar');
+            confidenceBar.style.width = '0%';
+            setTimeout(() => {
+                confidenceBar.style.width = `${data.confidence}%`;
+            }, 100);
+
+            // Display extra info based on prediction type
+            const extraInfo = document.getElementById('extraInfo');
+            extraInfo.innerHTML = '';
+
+            if (data.severity) {
+                extraInfo.innerHTML += `<div class="result-item">
+                    <span class="result-label">Severity</span>
+                    <span class="result-value">${data.severity}</span>
+                </div>`;
+            }
+
+            if (data.heart_rate) {
+                extraInfo.innerHTML += `<div class="result-item">
+                    <span class="result-label">Heart Rate</span>
+                    <span class="result-value">${data.heart_rate} BPM</span>
+                </div>`;
+            }
+
+            if (data.rhythm) {
+                extraInfo.innerHTML += `<div class="result-item">
+                    <span class="result-label">Rhythm</span>
+                    <span class="result-value">${data.rhythm}</span>
+                </div>`;
+            }
+
+            if (data.blood_sugar_level) {
+                extraInfo.innerHTML += `<div class="result-item">
+                    <span class="result-label">Blood Sugar</span>
+                    <span class="result-value">${data.blood_sugar_level}</span>
+                </div>`;
+            }
+
+            if (data.risk_score) {
+                extraInfo.innerHTML += `<div class="result-item">
+                    <span class="result-label">Risk Score</span>
+                    <span class="result-value">${data.risk_score.toFixed(2)}</span>
+                </div>`;
+            }
+
+            // Display detected issues
+            if (data.risk_areas || data.detected_issues) {
+                const items = data.risk_areas || data.detected_issues;
+                extraInfo.innerHTML += `<div style="padding: 12px 0; border-bottom: 1px solid #e0e0e0;">
+                    <span class="result-label">Detected Issues:</span>
+                    <div class="issues-list">
+                        ${items.map(item => `<div class="issue-item">⚠️ ${item}</div>`).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // Display lifestyle changes
+            if (data.lifestyle_changes) {
+                extraInfo.innerHTML += `<div style="padding: 12px 0;">
+                    <span class="result-label">Recommended Changes:</span>
+                    <div class="issues-list">
+                        ${data.lifestyle_changes.map(item => `<div style="background: #e8f5e9; color: #2e7d32; border-radius: 4px; padding: 8px 12px; margin: 5px 0; font-size: 14px;">✅ ${item}</div>`).join('')}
+                    </div>
+                </div>`;
+            }
+
+            results.classList.add('show');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function clearError() {
+            errorMessage.classList.remove('show');
+        }
+    </script>
+</body>
+</html>

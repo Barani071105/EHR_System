@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Medical Record{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Permission Info Banner -->
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="fas fa-hospital-user"></i> <strong>Hospital Access:</strong> You can CREATE new medical records. Records are immutable and cannot be edited or deleted.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">📝 Add New Medical Record</h4>
+
+                    <a href="{% url 'records:view_records' %}" class="btn btn-light btn-sm">
+                        View
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        <i class="fas fa-info-circle"></i> Fill in the patient and medical information below. This record will be added to the patient's centralized medical history.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Patient Information -->
+                        <div class="card mb-4 border-light">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">👤 Patient Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="patient_id" class="form-label">Patient ID</label>
+                                    <input type="text" class="form-control" id="patient_id" name="patient_id" placeholder="e.g., PID-ABC123" required>
+                                    <small class="text-muted">Enter the patient's unique Patient ID (format: PID-XXXXXX)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Doctor Information -->
+                        <div class="card mb-4 border-light">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">👨‍⚕️ Doctor Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="doctor" class="form-label">Doctor</label>
+                                    <select class="form-select" id="doctor" name="doctor">
+                                        <option value="">-- Select Doctor --</option>
+                                        {% for d in doctors %}
+                                            <option value="{{ d.id }}">{{ d.name }} - {{ d.specialization }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Information -->
+                        <div class="card mb-4 border-light">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">🏥 Medical Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="disease_name" class="form-label">Disease/Condition Name</label>
+                                    <input type="text" class="form-control" id="disease_name" name="disease_name" placeholder="e.g., Diabetes, Hypertension" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="disease_description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="disease_description" name="disease_description" rows="3" placeholder="Detailed description of the condition..."></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="diagnosis_date" class="form-label">Diagnosis Date</label>
+                                    <input type="date" class="form-control" id="diagnosis_date" name="diagnosis_date" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="prescription" class="form-label">Prescription</label>
+                                    <textarea class="form-control" id="prescription" name="prescription" rows="3" placeholder="Prescribed medications and treatment plan..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Reports -->
+                        <div class="card mb-4 border-light">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">📎 Medical Reports & Attachments</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="reports" class="form-label">Upload Files (Images, PDF, ECG, etc.)</label>
+                                    <input type="file" class="form-control" id="reports" name="reports" multiple>
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-check"></i> You can upload multiple files (images, PDFs, lab reports, ECG, X-rays, etc.)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> Add Medical Record
+                            </button>
+                            <a href="{% url 'hospital:dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+
+                        <!-- Important Note -->
+                        <div class="alert alert-info mt-4" role="alert">
+                            <i class="fas fa-lock"></i> <strong>Important:</strong> Once added, medical records cannot be edited or deleted. Please review all information before submitting.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

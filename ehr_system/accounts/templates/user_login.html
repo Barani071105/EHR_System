@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Login - EHR System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-5 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">🩺 Patient Login</h2>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="patient_id" class="form-label">Patient ID</label>
+                            <input type="text" class="form-control" id="patient_id" name="patient_id" placeholder="e.g., PID-ABC123" required autofocus>
+                            <small class="text-muted">Your unique Patient ID (e.g., PID-ABC123)</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+
+                    <hr class="my-3">
+                    <div class="text-center">
+                        <p class="text-muted small mb-2">Don't have an account?</p>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-sm w-100 mb-2">Create New Account</a>
+                    </div>
+                    <hr class="my-3">
+                    <p class="text-center text-muted small mb-0">
+                        Are you a hospital? <a href="{% url 'accounts:hospital_login' %}">Hospital Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 991.98px) {
+        .container {
+            margin-top: 20px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Registration - EHR System{% endblock %}
+
+{% block content %}
+<div class="login-container mx-auto">
+    {% if registration_success %}
+    <!-- Success Screen with Patient ID -->
+    <div class="card border-success">
+        <div class="card-body p-5 text-center">
+            <div class="mb-4">
+                <i class="fas fa-check-circle text-success" style="font-size: 60px;"></i>
+            </div>
+            
+            <h2 class="card-title text-success mb-3">✅ Registration Successful!</h2>
+            
+            <p class="text-muted mb-4">Welcome, <strong>{{ patient_name }}</strong>!</p>
+            
+            <!-- Patient ID Display -->
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <h5 class="mb-2">🆔 Your Unique Patient ID</h5>
+                <div class="bg-light p-4 rounded mb-3" style="border: 3px dashed #ff9800;">
+                    <p class="mb-1 text-muted small">Patient ID:</p>
+                    <h3 class="mb-0" style="font-family: monospace; letter-spacing: 2px;">{{ patient_id }}</h3>
+                </div>
+                <p class="mb-2 small">
+                    <i class="fas fa-info-circle"></i> <strong>Save this ID!</strong> You will use it to:
+                </p>
+                <ul class="text-left small mb-0">
+                    <li>Login to view your medical records</li>
+                    <li>Share with hospitals for medical consultations</li>
+                    <li>Access your health history anywhere</li>
+                </ul>
+            </div>
+
+            <!-- Important Information -->
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <strong>📋 Important Information</strong>
+                </div>
+                <div class="card-body text-left small">
+                    <p class="mb-2">
+                        <i class="fas fa-lock"></i> <strong>Your Patient ID is:</strong>
+                    </p>
+                    <ul class="mb-3">
+                        <li>Your unique identifier across all hospitals</li>
+                        <li>Used to access ALL your medical records</li>
+                        <li>Required for doctors to add your health information</li>
+                        <li>Like your medical passport</li>
+                    </ul>
+                    <p class="mb-0 text-danger">
+                        <i class="fas fa-warning"></i> <strong>Never share it with unauthorized people!</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="alert alert-info">
+                <h6 class="mb-2"><i class="fas fa-arrow-right"></i> Next Steps:</h6>
+                <ol class="text-left small mb-0">
+                    <li>Screenshot or write down your Patient ID</li>
+                    <li>Share this ID with hospitals when visiting</li>
+                    <li>Doctors will use it to add your medical records</li>
+                    <li>Login with this ID to view your complete health history</li>
+                </ol>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+                <a href="{% url 'accounts:user_login' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login with Patient ID
+                </a>
+                <a href="{% url 'records:view_records' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-folder-open"></i> View Medical Records
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Registration Form -->
+    <div class="card">
+        <div class="card-body p-4">
+            <h2 class="card-title text-center mb-4">📋 Create Patient Account</h2>
+            <p class="text-center text-muted mb-4">
+                Register to get your unique <strong>Patient ID</strong> for accessing healthcare across all hospitals
+            </p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                    <small class="text-muted">You'll use this to create your account</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" class="form-control" id="phone" name="phone">
+                </div>
+
+                <div class="mb-3">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="dob">
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                    <small class="text-muted">At least 6 characters</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password_confirm" class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Create Account & Get Patient ID</button>
+            </form>
+
+            <hr class="my-3">
+            <p class="text-center text-muted small mb-0">
+                Already have an account? <a href="{% url 'accounts:user_login' %}">Login here</a>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
